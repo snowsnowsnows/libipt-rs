@@ -2,10 +2,11 @@ use libipt_sys::{
     pt_event, pt_event_type_ptev_async_branch, pt_event_type_ptev_async_disabled,
     pt_event_type_ptev_async_paging, pt_event_type_ptev_async_vmcs, pt_event_type_ptev_cbr,
     pt_event_type_ptev_disabled, pt_event_type_ptev_enabled, pt_event_type_ptev_exec_mode,
-    pt_event_type_ptev_exstop, pt_event_type_ptev_mnt, pt_event_type_ptev_mwait,
-    pt_event_type_ptev_overflow, pt_event_type_ptev_paging, pt_event_type_ptev_ptwrite,
-    pt_event_type_ptev_pwre, pt_event_type_ptev_pwrx, pt_event_type_ptev_stop,
-    pt_event_type_ptev_tick, pt_event_type_ptev_tsx, pt_event_type_ptev_vmcs,
+    pt_event_type_ptev_exstop, pt_event_type_ptev_iflags, pt_event_type_ptev_mnt,
+    pt_event_type_ptev_mwait, pt_event_type_ptev_overflow, pt_event_type_ptev_paging,
+    pt_event_type_ptev_ptwrite, pt_event_type_ptev_pwre, pt_event_type_ptev_pwrx,
+    pt_event_type_ptev_stop, pt_event_type_ptev_tick, pt_event_type_ptev_tsx,
+    pt_event_type_ptev_vmcs,
 };
 use std::fmt::{Debug, Formatter};
 
@@ -44,7 +45,10 @@ pub use cbr::*;
 mod stop;
 pub use stop::*;
 
+mod iflags;
 mod qry;
+
+use crate::event::iflags::IFlags;
 pub use qry::*;
 
 #[derive(Debug, Clone)]
@@ -69,6 +73,7 @@ pub enum EventType {
     Mnt(Mnt),
     Cbr(Cbr),
     Stop(Stop),
+    IFlags(IFlags),
 }
 
 impl From<Event> for EventType {
@@ -151,6 +156,7 @@ impl Event {
             pt_event_type_ptev_tsx => EventType::Tsx(Tsx { event: self }),
             pt_event_type_ptev_vmcs => EventType::Vmcs(Vmcs { event: self }),
             pt_event_type_ptev_stop => EventType::Stop(Stop { event: self }),
+            pt_event_type_ptev_iflags => EventType::IFlags(IFlags { event: self }),
             _ => unreachable!(),
         }
     }
